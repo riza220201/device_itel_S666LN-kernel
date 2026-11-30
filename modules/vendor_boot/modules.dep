@@ -1,4 +1,3 @@
-/lib/modules/rs4_panic_fastboot.ko:
 /lib/modules/sec_debug.ko:
 /lib/modules/mrdump.ko: /lib/modules/sec_debug.ko
 /lib/modules/mkp.ko: /lib/modules/mrdump.ko /lib/modules/sec_debug.ko

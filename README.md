@@ -1,107 +1,71 @@
 # device_itel_S666LN-kernel
 
-Prebuilt kernel-adjacent artefacts for the itel RS4 (S666LN, MT6789 / Helio G99).
+Kernel-adjacent artefacts for the itel RS4 (S666LN, MT6789 / Helio G99).
 
-**Branch `lineage-23.2`: this repo DOES carry the kernel image**, in `prebuilt/`. It is the
-custom kernel built by the separate kernel project
-([`itel-rs4-kernel`](https://github.com/riza220201/itel-rs4-kernel): Neutron clang, BORE, ntsync, and
-`epoll_pwait2`, which Android 16's libgui needs and 5.10 lacks — without it BLASTBufferQueue spins on ENOSYS —
-and `memory.reclaim`, which Android 16's system memory compaction writes to and 5.10 also lacks),
-imported by the device tree's `import-kernel.sh`, which refuses the import unless the `Image.gz`
-is byte-identical to the kernel inside the **published** boot image and the KMI gate passes on both
-module sets below. With `prebuilt/{Image.gz, vmlinux.symvers, IMPORTED}` present (the normal case) the
-ROM never compiles a kernel. Without `prebuilt/` at all, the device tree's `BoardConfig.mk` falls back,
-loudly, to building plain GKI from `kernel/itel/S666LN`, so the tree still builds from public sources;
-a partial `prebuilt/` stops the build. (On `lineage-20.0` the image was built from `kernel/itel/S666LN`
-and `prebuilt/` was ignored.)
+**Branch `seventeen` (Android 17): the RS4 runs a 6.12 kernel** (android16-6.12, KMI generation 5, the
+same generation as every other MT6789 phone on Android 16), with its MediaTek modules **built from
+source** wherever source exists. The 5.10 artefacts of the older branches are gone from this branch.
 
 ```
-prebuilt/Image.gz          the kernel (published v11 vanilla: 5.10.272-Riza-vanilla)
-prebuilt/vmlinux.symvers   its symbol CRCs, read by the build-time KMI gate
-prebuilt/kernel.config     provenance only
-prebuilt/IMPORTED          where it came from, which published image proved it, sha256 of the three
+prebuilt/Image.gz            6.12.38-Ujang-X-Hinojoburi, the vanilla build (no root)
+prebuilt/vmlinux.symvers     its exported-symbol CRCs, read by the build-time KMI gate
+prebuilt/kernel.config       provenance only
+prebuilt/IMPORTED            where it came from, sha256 of the three and of the zram pair
+dtb/mt6789.dtb               183,977 B, MediaTek dt_table (sha256 dc8a7c3d...)
+dtbo.img                   8,388,608 B (sha256 aeacc6ef...)
+modules/vendor_boot/         199 .ko, modules.load 199 / modules.load.recovery 199
+modules/vendor_dlkm/          98 .ko, modules.load 73 (the rest are loaded by vendor rc triggers)
 ```
 
-Everything else here has no source and comes from stock:
+## Kernel
 
-```
-dtb/mt6789.dtb            200,368 B   MediaTek dt_table (magic d7b7ab1e), one dtb inside
-dtbo.img                8,388,608 B
-modules/vendor_boot/      206 .ko + modules.load / .load.recovery / .dep / .alias / .softdep
-modules/vendor_dlkm/      198 .ko + modules.load / .dep / .alias / .softdep
-```
+[`itel-rs4-kernel`](https://github.com/riza220201/itel-rs4-kernel), branch `6.12` (Kleaf, Neutron clang),
+`./build.sh vanilla`, imported by the device tree's `import-kernel.sh`. The import refuses a kernel
+unless both module sets below resolve every import against its `vmlinux.symvers`. The ROM never
+compiles a kernel; without `prebuilt/` the device tree stops the build.
 
-## Provenance
+🔴 `modules/vendor_dlkm/zram.ko` and `zsmalloc.ko` come from **the same kernel build** as `Image.gz`.
+The kernel enforces `MODULE_SIG_PROTECT`: an unsigned `zram.ko`, or one signed by any other build
+(each build signs with a fresh key), is refused (`Protected symbol: kernel_read_file_from_path
+(err -13)`) and the phone runs without zram. `import-kernel.sh` copies the pair with the Image and
+refuses a pair whose vermagic is not the Image's.
 
-The source of record is **stock itel firmware revision 28** (build `251212V1661`),
-re-extracted from the images in `itel-RS4-S666LN-28.zip`, each CRC32-verified
-against the zip's central directory before anything was read from it.
+## Modules
 
-* `dtbo.img` — extracted from the stock zip, sha256 `fb908ee2…`
-* `dtb/mt6789.dtb` — extracted from stock `vendor_boot.img`. Boot header v4 (GKI)
-  carries no dtb, and the zip ships no standalone `dtb.img`, so the dt_table lives
-  in vendor_boot's dtb section (offset = page + aligned vendor_ramdisk_size).
-* `modules/vendor_boot/` — 206 modules from the stock `vendor_boot` ramdisk.
-* `modules/vendor_dlkm/` — 198 modules from the stock `vendor_dlkm` image.
+Every module set was booted on the phone before it came here: `vendor_boot` is the first stage of
+probe 16 without its debug guard, `vendor_dlkm` is the gz3 image with the vanilla build's zram pair.
+A census by sha256 (debug info stripped the same way on both sides) against the providers:
 
-**Exactly three artefacts are ours rather than stock, all deliberate and all
-listed here so the set can be audited without reading git history:**
+| set | built from MediaTek's 6.12 source (Kleaf, A175F drop + RS4 items) | other |
+|---|---|---|
+| vendor_boot (199) | 176 | 2 GKI `system_dlkm`, 2 HOT 60 Pro+ 6.12 vendor_dlkm; 19 not matched by this census: Transsion first-stage binaries (`tran_*`, `tkv*`, `opsMediator`, `sd_tray`), GKI in-tree helpers (`drm_display_helper`, `drm_dma_helper`, `kfifo_buf`, `industrialio-triggered-buffer`, `phy-generic`) and `mediatek_drm_v1` |
+| vendor_dlkm (98) | 85 | 4 camera + 2 fingerprint modules from the RS4's own sources, 2 HOT 60 binaries, `zram`/`zsmalloc` (kernel build); 3 not matched by this census (`mtk-vcodec-common`, `mtk-vcodec-dec`, `thermal-generic-adc`) |
 
-| file | what it is |
-|---|---|
-| `modules/vendor_dlkm/mali_kbase_mt6789.ko` | Mali r54p1 kbase, built from Samsung open source (SM-A175F) against the imported v9 kernel, 5.10.272. vermagic `5.10.272-Riza-vanilla`, srcversion `EFC2461A110EA84728CF6A0` (unchanged since 5.10.260: same source, only the kernel moved). Built as `c131c029…`, then one instruction removed: `mtk_common_cal_gpu_utilization_ex` stored `util_ex->delta_time` at `+0x38` (A16 `GpuUtilization_Ex`), but this device's A12 `ged.ko` reserves 0x28 bytes for that struct, so the store overwrote a saved frame pointer in ged (a kernel panic in `ged_kpi_gpu_3d_fence_sync_cb` once libgui hands ged real fences) and `g_last_def_commit_freq_id`. File offset `0x73470` (`.text+0x72470`), `str x16, [x22, #0x38]` `f9001ed0` → `nop` `d503201f`; the only 4 bytes that differ. Tested on hardware with real queue fences in every process. sha256 `e3caf33c…`. |
-| `modules/vendor_dlkm/mtk_gpufreq_mt6789.ko` | MT6789 GPU frequency driver, built from Samsung open source (SM-A175F `gpufreq/v2`, `gpuppm` from `v2_legacy`) ported to revision 28's ABI, against 5.10.272, clang 12.0.5. **Stock behaviour, no overclock:** OPP table, limit/adjust tables and fp tables byte-identical to revision 28's module, OPP0 = 1,100,000 kHz, AVS on; 158 of 160 functions identical to stock (the other two: a `__LINE__` constant and one branch layout). Built by `~/itel-rs4-devicetree/tools/kernel-patches/gpufreq/build-gpufreq.sh` (versioned source, overclock code removed, deterministic); 161 of 161 functions identical to the first build of it (`5f44c321…`, only the embedded source path differed). sha256 `71b45e97…`. |
-| `modules/vendor_boot/adaptive-ts.ko` | stock binary, one byte changed, to ungate the touchscreen in recovery. `0x6c74: 0x52806089 -> 0x52806009`. |
-
-Everything else is byte-identical to revision 28. That is checkable directly:
-extract the stock `vendor_dlkm.img` and `vendor_boot.img` and compare — 196/198
-and 205/206 respectively, with the three rows above as the only differences.
-
-🔴 **Provenance is a property to VERIFY, not to assert.** Every module in
-revision 28 carries vermagic `5.10.237-android12-9-gf280f42a626b`; a module here
-bearing any other vermagic, other than the two built ones listed above, does not belong to
-this revision and should be treated as a defect. Revision 28 is pinned
-deliberately — the shipped identity is tied to incremental `251212V1661`, so
-mixing revisions breaks the fingerprint the ROM presents.
-
-Other trees for this device ship a **patched** dtbo and dtb; those are
-deliberately not used, and stock is re-extracted instead.
+Transsion binaries are used only where no source exists.
 
 ## KMI
 
-Every module here requires `module_layout = 0x7c24b32d`, and the **same** KMI covers
-both sets — one kernel satisfies all 404. Verified against the imported v11 kernel
-(`prebuilt/vmlinux.symvers`, 5.10.272), with both rebuilt GPU modules in place (2026-11-16; v10 and v9
-gave the same counts on 2026-11-15 and 2026-11-13):
+6.12 has no `module_layout` symbol. The gate (`kmi-gate.py` in the device tree, run by the
+build and by `import-kernel.sh`) resolves every import of every module, including 6.12's
+`__version_ext_*` long-name records, against the kernel and against the other modules'
+exports, and checks every vermagic is `6.12.38-*`:
 
 ```
-198 modules · 12,226 symbol refs · 10,347 matched · 0 CRC mismatches
-206 modules ·  9,491 symbol refs ·  8,455 matched · 0 CRC mismatches
+vendor_boot  199 modules · 11,469 imports · problems 0
+vendor_dlkm   98 modules ·  6,845 imports · problems 0 (vendor_boot loaded)
 ```
 
-The device tree runs this check at build time (`kmi-check.py`, wired into
-`droidcore` via `Android.mk`). A kernel that fails it builds fine and boots
-nothing, so the gate is not optional.
-
-⚠ The vendor_dlkm figure was 12,229 until 2026-09-03 and is now 12,226: the
-symbol graph changed with the module set. Re-read it from a build rather than
-carrying it forward — a stale count in the file people re-derive from is worse
-than no count.
+A module with a wrong CRC is refused at load time, and first-stage init loads strictly: one
+refusal in `vendor_boot` is a boot loop, while the build itself succeeds. Re-read these counts
+from a gate run rather than carrying them forward.
 
 ## Load order
 
-`modules.load` is **not** the module list — both partitions ship more than they
-load (206 ships / 171 loads; 198 ships / 177 loads), and recovery loads *more*
-than normal boot (199 vs 171) because it needs touch, display and charging up
-front. `BOARD_*_KERNEL_MODULES_LOAD` must be set explicitly; leaving it unset
-makes the build default to the full list.
-
-## Known stock defect
-
-`subaf.ko` (vendor_dlkm) references `dw9781caf_init` / `_poweroff` / `_target`
-from a DW9781C OIS driver that itel does not ship. It fails to load on stock too.
-Not a regression, and not something to "fix" here.
+`modules.load` is not the module list: `BOARD_*_KERNEL_MODULES_LOAD` must be set from it
+explicitly, or the build loads every module in wildcard order (on 5.10 that put the watchdog
+driver late enough for an AP watchdog reset at ~5 s).
 
 ## License
 
-Blobs are itel's and MediaTek's. Repo scaffolding: Apache-2.0.
+Blobs are MediaTek's and Transsion's. Modules built from source: GPL-2.0, sources as above.
+Repo scaffolding: Apache-2.0.

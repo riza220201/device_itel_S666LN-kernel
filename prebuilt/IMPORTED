@@ -1,0 +1,10 @@
+variant:   vanilla
+source:    /mnt/Data/pixelos17/ujang-vanilla-s11
+kernel:    Linux version 6.12.38-Ujang-X-Hinojoburi (riza@Ujang-X-HinojoburiKernel) (Neutron clang version 24.0.0git (https://github.com/llvm/llvm-project.git f42c87ba2c70219b1f4ad1f031a5b6a1ea6603fb), Neutron LLD 24.0.0 (https://github.com/llvm/llvm-project.git f42c87ba2c70219b1f4ad1f031a5b6a1ea6603fb)) #1 SMP PREEMPT Tue Sep 29 01:49:39 UTC 2026
+imported:  2026-11-30 17:10:14 UTC
+sha256:
+  b5af248e7435818fddbe9e8ea2d5ebc1684f3db16506bf35285ecb8871e52a0e  Image.gz
+  e76a61cb6e42e6b2b711052e59ad2b70384253000f616da1c0dd736ccc0b23ca  vmlinux.symvers
+  99a46690085e46054d8bd0bd3941e51e522d880fe104722c9916e4f41fbec340  kernel.config
+  830a745a892ca2f223bcea84efb5bc1914a614b93ad626b6afaf412c280ca883  vendor_dlkm/zram.ko
+  9ddf42c972258b06197f92f15ad8d9f9c74101293da2762b6336daa77ab75813  vendor_dlkm/zsmalloc.ko
