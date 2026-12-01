@@ -197,3 +197,5 @@ wmt_drv.ko
 libarc4.ko
 mac80211.ko
 connfem.ko
+reboot-mode.ko
+syscon-reboot-mode.ko

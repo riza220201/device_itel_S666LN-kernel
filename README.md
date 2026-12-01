@@ -14,7 +14,7 @@ prebuilt/IMPORTED            where it came from, sha256 of the three and of the 
 dtb/mt6789.dtb               183,977 B, MediaTek dt_table (sha256 dc8a7c3d...)
 dtbo.img                     107,918 B (sha256 55cf6f03...; the dt_table of the 8 MiB aeacc6ef image the
                                          phone runs, its zero padding cut so the build's AVB footer fits)
-modules/vendor_boot/         199 .ko, modules.load 199 / modules.load.recovery 199
+modules/vendor_boot/         201 .ko, modules.load 201 / modules.load.recovery 201
 modules/vendor_dlkm/          98 .ko, modules.load 73 (the rest are loaded by vendor rc triggers)
 ```
 
@@ -39,7 +39,7 @@ A census by sha256 (debug info stripped the same way on both sides) against the 
 
 | set | built from MediaTek's 6.12 source (Kleaf, A175F drop + RS4 items) | other |
 |---|---|---|
-| vendor_boot (199) | 176 | 2 GKI `system_dlkm`, 2 HOT 60 Pro+ 6.12 vendor_dlkm; 19 not matched by this census: Transsion first-stage binaries (`tran_*`, `tkv*`, `opsMediator`, `sd_tray`), GKI in-tree helpers (`drm_display_helper`, `drm_dma_helper`, `kfifo_buf`, `industrialio-triggered-buffer`, `phy-generic`) and `mediatek_drm_v1` |
+| vendor_boot (201) | 176 | 2 GKI `system_dlkm`, 2 HOT 60 Pro+ 6.12 vendor_dlkm, 2 HOT 60 Pro+ 6.12 GKI first-stage (`reboot-mode`, `syscon-reboot-mode`: our 6.12 config builds no driver for the DT `syscon-reboot-mode` node, so reboot reasons never reached LK — "reboot recovery/bootloader" booted the system); 19 not matched by this census: Transsion first-stage binaries (`tran_*`, `tkv*`, `opsMediator`, `sd_tray`), GKI in-tree helpers (`drm_display_helper`, `drm_dma_helper`, `kfifo_buf`, `industrialio-triggered-buffer`, `phy-generic`) and `mediatek_drm_v1` |
 | vendor_dlkm (98) | 85 | 4 camera + 2 fingerprint modules from the RS4's own sources, 2 HOT 60 binaries, `zram`/`zsmalloc` (kernel build); 3 not matched by this census (`mtk-vcodec-common`, `mtk-vcodec-dec`, `thermal-generic-adc`) |
 
 Transsion binaries are used only where no source exists.
@@ -52,7 +52,7 @@ build and by `import-kernel.sh`) resolves every import of every module, includin
 exports, and checks every vermagic is `6.12.38-*`:
 
 ```
-vendor_boot  199 modules · 11,469 imports · problems 0
+vendor_boot  201 modules · 11,494 imports · problems 0
 vendor_dlkm   98 modules ·  6,845 imports · problems 0 (vendor_boot loaded)
 ```
 
