@@ -12,7 +12,8 @@ prebuilt/vmlinux.symvers     its exported-symbol CRCs, read by the build-time KM
 prebuilt/kernel.config       provenance only
 prebuilt/IMPORTED            where it came from, sha256 of the three and of the zram pair
 dtb/mt6789.dtb               183,977 B, MediaTek dt_table (sha256 dc8a7c3d...)
-dtbo.img                   8,388,608 B (sha256 aeacc6ef...)
+dtbo.img                     107,918 B (sha256 55cf6f03...; the dt_table of the 8 MiB aeacc6ef image the
+                                         phone runs, its zero padding cut so the build's AVB footer fits)
 modules/vendor_boot/         199 .ko, modules.load 199 / modules.load.recovery 199
 modules/vendor_dlkm/          98 .ko, modules.load 73 (the rest are loaded by vendor rc triggers)
 ```
