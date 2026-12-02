@@ -13,7 +13,6 @@ log_store.ko
 nvmem_mtk-devinfo.ko
 mtk_wdt.ko
 timer-mediatek.ko
-opsMediator.ko
 sec-rng.ko
 nvmem-mt635x-efuse.ko
 device-apc-common.ko
@@ -81,7 +80,6 @@ drm_display_helper.ko
 leds-mtk.ko
 rt4831a_drv.ko
 mtk_panel_ext.ko
-tran_ldo.ko
 tinysys-scmi.ko
 mtk-afe-external.ko
 mediatek_drm_v1.ko
@@ -99,16 +97,9 @@ mt635x-auxadc.ko
 mt6397.ko
 mt63xx-debug.ko
 mt6358-regulator.ko
-tran_sd_mod.ko
-tran_scsi_mod.ko
-tran-ufshcd-core.ko
-tran-ufshcd-pltfrm.ko
-tran_block.ko
-tran_mmc_block.ko
 blocktag.ko
 cqhci.ko
 mtk-mmc-dbg.ko
-tran_rhi.ko
 pmic_lbat_service.ko
 pmic_lvsys_notify.ko
 reset-ti-syscon.ko
@@ -118,7 +109,6 @@ ufs-mediatek-dbg.ko
 ufs-mediatek-mod.ko
 rpmb-mtk.ko
 mtk-mmc-sec.ko
-tran-proc-bootdevice-mod.ko
 pidmap.ko
 mtk-pmic-keys.ko
 mtk-kpd.ko
@@ -151,9 +141,6 @@ mediatek-cpufreq-hw.ko
 mtk-swpm-perf-arm-pmu-legacy.ko
 cache-parity.ko
 sec.ko
-tkv.ko
-tkv_recovery.ko
-sd_tray.ko
 mtk-pwm.ko
 mtk_irtx_pwm.ko
 extcon-mtk-usb.ko
