@@ -19,12 +19,31 @@ modules/vendor_boot/         188 .ko, modules.load 188 / modules.load.recovery 1
 modules/vendor_dlkm/          97 .ko, modules.load 73 (the rest are loaded by vendor rc triggers)
 ```
 
+## Source
+
+Everything in `prebuilt/` and `modules/` is built from
+[`kernel_itel_S666LN`](https://github.com/riza220201/kernel_itel_S666LN) (`seventeen`): the 6.12.119 kernel tree with
+the MediaTek / RS4 module sources and its `rs4/` build scripts (`rs4/build-all.sh`: pinned Kleaf workspace, Neutron
+clang 06092026, MediaTek's `mgk_64_k612` modules, the KMI gate). Rebuilt from that tree, this branch's binaries come
+back as follows:
+
+```
+kernel.config, vmlinux.symvers        byte-identical
+270 modules                           byte-identical (after llvm-strip --strip-debug, as shipped)
+imgsensor_isp6s.ko                    byte-identical after the camera graft (see Modules)
+12 in-tree modules                    identical except .BTF (type ids relative to the base vmlinux)
+zram.ko, zsmalloc.ko, Image.gz        identical except the module signature / build paths (fresh key per build)
+```
+
+The binaries here are the ones the phone was tested with; a new kernel change is built with `rs4/build-all.sh`,
+tested on the phone, and then replaces them as one set.
+
 ## Kernel
 
-[`itel-rs4-kernel`](https://github.com/riza220201/itel-rs4-kernel) (`android16-6.12-lts`, Kleaf,
-Neutron clang), `./build.sh vanilla`, imported by the device tree's `import-kernel.sh`. The import
-refuses a kernel unless both module sets below resolve every import against its `vmlinux.symvers`. The
-ROM never compiles a kernel; without `prebuilt/` the device tree stops the build.
+Kleaf + Neutron clang (`rs4/build-kernel.sh`; the same recipe as
+[`itel-rs4-kernel`](https://github.com/riza220201/itel-rs4-kernel) `./build.sh vanilla`), imported by the device tree's
+`import-kernel.sh`. The import refuses a kernel unless both module sets below resolve every import against its
+`vmlinux.symvers`. The ROM never compiles a kernel; without `prebuilt/` the device tree stops the build.
 
 🔴 `modules/vendor_dlkm/zram.ko` and `zsmalloc.ko` come from **the same kernel build** as `Image.gz`.
 The kernel enforces `MODULE_SIG_PROTECT`: an unsigned `zram.ko`, or one signed by any other build

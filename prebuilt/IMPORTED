@@ -1,5 +1,5 @@
 variant:   vanilla
-source:    /mnt/Data/pixelos17/lts/vanilla-nolto-a7c78dc
+source:    itel-rs4-kernel a7c78dc ./build.sh vanilla; reproducible from github.com/riza220201/kernel_itel_S666LN 1ca263b9e094 rs4/build-all.sh (2026-12-07: kernel.config + vmlinux.symvers byte-identical)
 kernel:    Linux version 6.12.119-Ujang-X-Hinojoburi (riza@Ujang-X-HinojoburiKernel) (Neutron clang version 24.0.0git (https://github.com/llvm/llvm-project.git f42c87ba2c70219b1f4ad1f031a5b6a1ea6603fb), Neutron LLD 24.0.0 (https://github.com/llvm/llvm-project.git f42c87ba2c70219b1f4ad1f031a5b6a1ea6603fb)) #1 SMP PREEMPT Wed Nov 25 17:49:19 UTC 2026
 imported:  2026-12-02 14:35:05 UTC
 sha256:
