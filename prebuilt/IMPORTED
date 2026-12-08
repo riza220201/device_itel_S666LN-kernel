@@ -1,10 +1,10 @@
 variant:   vanilla
-source:    itel-rs4-kernel a7c78dc ./build.sh vanilla; reproducible from github.com/riza220201/kernel_itel_S666LN 1ca263b9e094 rs4/build-all.sh (2026-12-07: kernel.config + vmlinux.symvers byte-identical)
-kernel:    Linux version 6.12.119-Ujang-X-Hinojoburi (riza@Ujang-X-HinojoburiKernel) (Neutron clang version 24.0.0git (https://github.com/llvm/llvm-project.git f42c87ba2c70219b1f4ad1f031a5b6a1ea6603fb), Neutron LLD 24.0.0 (https://github.com/llvm/llvm-project.git f42c87ba2c70219b1f4ad1f031a5b6a1ea6603fb)) #1 SMP PREEMPT Wed Nov 25 17:49:19 UTC 2026
-imported:  2026-12-02 14:35:05 UTC
+source:    github.com/riza220201/kernel_itel_S666LN @ e0f928c5bc387d1aaada69cfc71294eef3adcc4c (rs4/build-kernel.sh, rs4/build-modules.sh, rs4/assemble.sh)
+kernel:    Linux version 6.12.121-Ujang-X-Hinojoburi (riza@Ujang-X-HinojoburiKernel) (Neutron clang version 24.0.0git (https://github.com/llvm/llvm-project.git f42c87ba2c70219b1f4ad1f031a5b6a1ea6603fb), Neutron LLD 24.0.0 (https://github.com/llvm/llvm-project.git f42c87ba2c70219b1f4ad1f031a5b6a1ea6603fb)) #1 SMP PREEMPT Tue Dec  8 02:26:58 UTC 2026
+imported:  2026-12-08 02:46:11 UTC
 sha256:
-  efe45fd2ef9f023d08150ff4b6d4f287a8e564a648a3de6c1ee567fcf93e17b8  Image.gz
-  a97f1bf19ca265fa1911a53983295c14ace4e7861522988ecfbd5483655427dc  vmlinux.symvers
-  9276b0aa1554a8409af9c389095cd076593b14ea06a7cd58b9ec6520218f26c6  kernel.config
-  5dcd844a9422f52ed5ca0dfad69a5a806b2fef39e227ceba38cab099246b57bd  vendor_dlkm/zram.ko
-  f7e2c36365df5054ff3fb2576b4de765fff2ca40e1d90ae51b0a1962340381c8  vendor_dlkm/zsmalloc.ko
+  08ddfbfbc17813d2e27f06afa6f38c73fc4721c87eab71797d2c05750ec64cd2  Image.gz
+  576f7fa7077211f92d8a1d0044b684a89f218d7b343e9dfb4500ad376fe30178  vmlinux.symvers
+  5a913de5a306030e517bbd5c0276406effe9710a75485f3f5917c4e22d3a4d2a  kernel.config
+  58f58b0fa3a88d783e4f2dd38d5b09c9d94a38e02b12ba784365cbabb88c2647  vendor_dlkm/zram.ko
+  41f5f6ed1823dc90eae969326f6eaf29d7083595efc2287abb196d44956fcb3e  vendor_dlkm/zsmalloc.ko

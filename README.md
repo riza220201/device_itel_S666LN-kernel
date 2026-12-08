@@ -2,13 +2,13 @@
 
 Kernel-adjacent artefacts for the itel RS4 (S666LN, MT6789 / Helio G99).
 
-**Branch `seventeen` (Android 17): the RS4 runs a 6.12 LTS kernel** (`android16-6.12-lts`, 6.12.119,
+**Branch `seventeen` (Android 17): the RS4 runs a 6.12 LTS kernel** (`android16-6.12-lts`, 6.12.121,
 KMI generation 7), with its MediaTek, GKI, and Transsion/RS4 modules **built from source** (with the
 one exception of the RS4 5.10 `hi5022q` / `gc08a8` camera sensor code binary-grafted into the
 source-built `imgsensor_isp6s.ko`). The 5.10 artefacts of the older branches are gone from this branch.
 
 ```
-prebuilt/Image.gz            6.12.119-Ujang-X-Hinojoburi, the vanilla build (no root)
+prebuilt/Image.gz            6.12.121-Ujang-X-Hinojoburi, the vanilla build (no root)
 prebuilt/vmlinux.symvers     its exported-symbol CRCs, read by the build-time KMI gate
 prebuilt/kernel.config       provenance only
 prebuilt/IMPORTED            where it came from, sha256 of the three and of the zram pair
@@ -22,17 +22,18 @@ modules/vendor_dlkm/          97 .ko, modules.load 73 (the rest are loaded by ve
 ## Source
 
 Everything in `prebuilt/` and `modules/` is built from
-[`kernel_itel_S666LN`](https://github.com/riza220201/kernel_itel_S666LN) (`seventeen`): the 6.12.119 kernel tree with
+[`kernel_itel_S666LN`](https://github.com/riza220201/kernel_itel_S666LN) (`seventeen`): the 6.12.121 kernel tree with
 the MediaTek / RS4 module sources and its `rs4/` build scripts (`rs4/build-all.sh`: pinned Kleaf workspace, Neutron
-clang 06092026, MediaTek's `mgk_64_k612` modules, the KMI gate). Rebuilt from that tree, this branch's binaries come
-back as follows:
+clang 06092026, MediaTek's `mgk_64_k612` modules, the KMI gate). This set is `rs4/build-all.sh`'s output at the
+commit `prebuilt/IMPORTED` names, unchanged. Rebuilding that commit gives the same binaries except where every build
+differs by design (measured on the 6.12.119 set):
 
 ```
 kernel.config, vmlinux.symvers        byte-identical
-270 modules                           byte-identical (after llvm-strip --strip-debug, as shipped)
+modules                               byte-identical (after llvm-strip --strip-debug, as shipped), except:
+12 in-tree modules                    .BTF (type ids relative to the base vmlinux)
+zram.ko, zsmalloc.ko, Image.gz        the module signature / build paths (fresh key per build)
 imgsensor_isp6s.ko                    byte-identical after the camera graft (see Modules)
-12 in-tree modules                    identical except .BTF (type ids relative to the base vmlinux)
-zram.ko, zsmalloc.ko, Image.gz        identical except the module signature / build paths (fresh key per build)
 ```
 
 The binaries here are the ones the phone was tested with; a new kernel change is built with `rs4/build-all.sh`,
@@ -65,7 +66,7 @@ vanilla-signed `zram`/`zsmalloc` pair, and `imgsensor_isp6s` with the RS4 5.10 s
 6.12 has no `module_layout` symbol. The gate (`kmi-gate.py` in the device tree, run by the
 build and by `import-kernel.sh`) resolves every import of every module, including 6.12's
 `__version_ext_*` long-name records, against the kernel and against the other modules'
-exports, and checks every vermagic is `6.12.119-*`:
+exports, and checks every vermagic carries the imported kernel's release (`6.12.121-*`):
 
 ```
 vendor_boot  188 modules · 10,028 imports · problems 0
