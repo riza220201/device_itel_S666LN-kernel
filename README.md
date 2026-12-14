@@ -13,11 +13,29 @@ prebuilt/vmlinux.symvers     its exported-symbol CRCs, read by the build-time KM
 prebuilt/kernel.config       provenance only
 prebuilt/IMPORTED            where it came from, sha256 of the three and of the zram pair
 dtb/mt6789.dtb               183,977 B, MediaTek dt_table (sha256 dc8a7c3d...)
-dtbo.img                     107,918 B (sha256 55cf6f03...; the dt_table of the 8 MiB aeacc6ef image the
-                                         phone runs, its zero padding cut so the build's AVB footer fits)
+dtbo.img                     107,962 B (sha256 ef97c2da...): the stock dt_table (55cf6f03..., the 8 MiB
+                                         aeacc6ef image with its zero padding cut so the build's AVB footer
+                                         fits) plus one property for USB OTG, see below
 modules/vendor_boot/         188 .ko, modules.load 188 / modules.load.recovery 188
 modules/vendor_dlkm/          97 .ko, modules.load 73 (the rest are loaded by vendor rc triggers)
 ```
+
+## dtbo.img: USB OTG power
+
+On 6.12, MediaTek's `extcon-mtk-usb` switches the port's 5 V on (on the TCPC's source-VBUS event) only through the
+regulator named by its node's `vbus-supply`; without one it silently does nothing, and the 6.12 dual-role musb
+gets the dummy regulator. The 5.10 kernel looked `usb-otg-vbus` up by name, so the stock DTBO never needed the
+link, and OTG devices got no power on 6.12. `dtbo.img` is the stock overlay with one property added to the
+`extcon_usb` fragment (and its local fixup), pointing at the SC8950 charger's `usb-otg-vbus` regulator:
+
+```
+fdtput -t x entry.dtb /fragment@46/__overlay__ vbus-supply 6b                    # otg_vbus
+fdtput -t x entry.dtb /__local_fixups__/fragment@46/__overlay__ vbus-supply 0
+```
+
+Tested on the phone: a USB flash drive powers up, enumerates and mounts on hot-plug, and is released on unplug;
+USB to a PC (adb, charging) is unchanged. Known gap: a device already plugged in while the phone boots is not
+powered, because the TCPC asks for VBUS before `extcon_usb` has probed (it waits for the charger driver).
 
 ## Source
 
