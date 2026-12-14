@@ -34,8 +34,9 @@ fdtput -t x entry.dtb /__local_fixups__/fragment@46/__overlay__ vbus-supply 0
 ```
 
 Tested on the phone: a USB flash drive powers up, enumerates and mounts on hot-plug, and is released on unplug;
-USB to a PC (adb, charging) is unchanged. Known gap: a device already plugged in while the phone boots is not
-powered, because the TCPC asks for VBUS before `extcon_usb` has probed (it waits for the charger driver).
+USB to a PC (adb, charging) is unchanged. A device already plugged in while the phone boots was not powered,
+because the TCPC asks for VBUS before `extcon_usb` has probed (it waits for the charger driver); the module set
+from `8dabe81` turns VBUS on at extcon probe when the TCPC is still waiting for it (to be proven on Build 15).
 
 ## Source
 
@@ -55,7 +56,9 @@ imgsensor_isp6s.ko                    byte-identical after the camera graft (see
 ```
 
 The binaries here are the ones the phone was tested with; a new kernel change is built with `rs4/build-all.sh`,
-tested on the phone, and then replaces them as one set.
+tested on the phone, and then replaces them as one set. Exception: the current set (`8dabe81`: the extcon-mtk-usb
+cold-plug fix, zram/zsmalloc re-signed) passed the KMI gate and its signature checks but first boots with PixelOS 17
+Build 15.
 
 ## Kernel
 
