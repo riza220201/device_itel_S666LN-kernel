@@ -56,8 +56,8 @@ imgsensor_isp6s.ko                    byte-identical after the camera graft (see
 ```
 
 The binaries here are the ones the phone was tested with; a new kernel change is built with `rs4/build-all.sh`,
-tested on the phone, and then replaces them as one set. In the current set (`7e6358a`) the kernel and all other
-modules are those of `8dabe81`; eight `vendor_dlkm` modules changed or are new (see "Charging and FPSGO").
+tested on the phone, and then replaces them as one set. In the current set (`8bea6a5`) the kernel and all other
+modules are those of `8dabe81`; eleven `vendor_dlkm` modules changed or are new (see "Charging, FPSGO and video").
 
 ## Kernel
 
@@ -81,7 +81,7 @@ at early-init via `modules.load`, the rest on vendor rc triggers; includes sourc
 `tran_fp_v2`, `rs4_tee_sched`, `flashlights-ocp81375`, `camera_eeprom`, `thermal-generic-adc`, the
 vanilla-signed `zram`/`zsmalloc` pair, and `imgsensor_isp6s` with the RS4 5.10 sensor drivers grafted).
 
-### Charging and FPSGO
+### Charging, FPSGO and video
 
 - **45 W charging.** The stock itel brick speaks a Richtek protocol over D+/D-. `rs4_rfc_ta` is the driver for it,
   `sc8548_charger` detects the adapter and bridges to it, and `mtk_pep50` runs the charge with the limits of the stock
@@ -90,6 +90,8 @@ vanilla-signed `zram`/`zsmalloc` pair, and `imgsensor_isp6s` with the RS4 5.10 s
   battery, battery at most 41.4 °C. Not tested: the speed from a low battery, and chargers of other makes.
 - **FPSGO.** `mtk_fpsgo_v3`, `mtk_perf_ioctl`, `mtk_cm_mgr_legacy_v1`, `mtk_cm_ipi_legacy_v1`. It needs the frame events
   that a patched `libgui` sends; without them it stays idle.
+- **Hardware VP9.** `mtk-vcodec-dec` (with `-common` and `-enc`, which share its header) numbers the decoders like the vendor's
+  `v3avpud`. Before, VP9 was opened as VP8 and failed, so YouTube stalled and fell back to H.264.
 
 ## KMI
 
