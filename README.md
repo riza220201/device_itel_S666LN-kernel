@@ -17,7 +17,7 @@ dtbo.img                     107,962 B (sha256 ef97c2da...): the stock dt_table 
                                          aeacc6ef image with its zero padding cut so the build's AVB footer
                                          fits) plus one property for USB OTG, see below
 modules/vendor_boot/         188 .ko, modules.load 188 / modules.load.recovery 188
-modules/vendor_dlkm/          97 .ko, modules.load 73 (the rest are loaded by vendor rc triggers)
+modules/vendor_dlkm/         102 .ko, modules.load 78 (the rest are loaded by vendor rc triggers)
 ```
 
 ## dtbo.img: USB OTG power
@@ -56,9 +56,8 @@ imgsensor_isp6s.ko                    byte-identical after the camera graft (see
 ```
 
 The binaries here are the ones the phone was tested with; a new kernel change is built with `rs4/build-all.sh`,
-tested on the phone, and then replaces them as one set. Exception: the current set (`8dabe81`: the extcon-mtk-usb
-cold-plug fix, zram/zsmalloc re-signed) passed the KMI gate and its signature checks but first boots with PixelOS 17
-Build 15.
+tested on the phone, and then replaces them as one set. In the current set (`7e6358a`) the kernel and all other
+modules are those of `8dabe81`; eight `vendor_dlkm` modules changed or are new (see "Charging and FPSGO").
 
 ## Kernel
 
@@ -77,10 +76,20 @@ refuses a pair whose vermagic is not the Image's.
 
 Every module set was booted on hardware before being packaged here: `vendor_boot` carries 188 first-stage
 modules (MediaTek + in-tree GKI helpers including `reboot-mode` / `syscon-reboot-mode`; the 13 sourceless
-Transsion telemetry binaries from 6.12.38 are dropped), and `vendor_dlkm` carries 97 modules (73 loaded
+Transsion telemetry binaries from 6.12.38 are dropped), and `vendor_dlkm` carries 102 modules (78 loaded
 at early-init via `modules.load`, the rest on vendor rc triggers; includes source-built `snd-soc-fs1599`,
 `tran_fp_v2`, `rs4_tee_sched`, `flashlights-ocp81375`, `camera_eeprom`, `thermal-generic-adc`, the
 vanilla-signed `zram`/`zsmalloc` pair, and `imgsensor_isp6s` with the RS4 5.10 sensor drivers grafted).
+
+### Charging and FPSGO
+
+- **45 W charging.** The stock itel brick speaks a Richtek protocol over D+/D-. `rs4_rfc_ta` is the driver for it,
+  `sc8548_charger` detects the adapter and bridges to it, and `mtk_pep50` runs the charge with the limits of the stock
+  overlay (temperature, screen on) and at most 4.50 V (stock: 4.53 V). `mtk_charger_framework` gets one fix for the
+  input-current limit of other chargers. Measured with that brick, starting at 76 %: 9.2 V, up to 3.6 A into the
+  battery, battery at most 41.4 °C. Not tested: the speed from a low battery, and chargers of other makes.
+- **FPSGO.** `mtk_fpsgo_v3`, `mtk_perf_ioctl`, `mtk_cm_mgr_legacy_v1`, `mtk_cm_ipi_legacy_v1`. It needs the frame events
+  that a patched `libgui` sends; without them it stays idle.
 
 ## KMI
 
@@ -91,7 +100,7 @@ exports, and checks every vermagic carries the imported kernel's release (`6.12.
 
 ```
 vendor_boot  188 modules · 10,028 imports · problems 0
-vendor_dlkm   97 modules ·  6,876 imports · problems 0 (vendor_boot loaded)
+vendor_dlkm  102 modules ·  7,161 imports · problems 0 (vendor_boot loaded)
 ```
 
 A module with a wrong CRC is refused at load time, and first-stage init loads strictly: one
