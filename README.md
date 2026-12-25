@@ -56,9 +56,9 @@ imgsensor_isp6s.ko                    byte-identical after the camera graft (see
 ```
 
 The binaries here are the ones the phone was tested with; a new kernel change is built with `rs4/build-all.sh`,
-tested on the phone, and then replaces them as one set. In the current set (`6eb3d4a`) the kernel and all other
-modules are those of `8dabe81`; thirteen `vendor_dlkm` modules changed or are new (see "Charging, FPSGO, video, NFC
-and vibration").
+tested on the phone, and then replaces them as one set. In the current set (`3687fa8be`) the kernel is that of
+`8dabe81`; `tcpc_class` in `vendor_boot` and a number of `vendor_dlkm` modules changed or are new (see "Charging, FPSGO,
+video, NFC and vibration").
 
 ## Kernel
 
@@ -89,7 +89,14 @@ vanilla-signed `zram`/`zsmalloc` pair, and `imgsensor_isp6s` with the RS4 5.10 s
   overlay (temperature, screen on) and at most 4.50 V (stock: 4.53 V). `mtk_charger_framework` gets one fix for the
   input-current limit of other chargers. Measured with that brick, starting at 76 %: 9.2 V, up to 3.6 A into the
   battery, battery at most 41.4 °C. From 11 %, screen on: 11 → 48 % in 25 minutes at about 3.7 A into the battery,
-  until the battery reached 45 °C (the stock limit). Not tested: chargers of other makes.
+  until the battery reached 45 °C (the stock limit).
+- **USB-PD PPS charging.** A 30 W PPS charger of another make holds its fast-charging contract: `tcpc_class` survives status requests that
+  collide with the charger's alerts, `mtk_pep50` keeps PPS's 1 A floor, and `mtk_charger_framework` falls back to 5 V instead of
+  stopping at 9 V. Seven minutes without a reset, from 81 to 86 %. Not tested: below 50 %, other chargers.
+- **H.264 recording.** `mtk-vcodec-enc` reads the QP limits per picture type, as the video service sends them; before, about every second
+  start of the service recorded at the worst quality.
+- **50 MP.** The rear camera's part of `imgsensor_isp6s` offers the unbinned 8192x6144 readout. It needs the `libmtkcam_metastore` and
+  `libcam.halsensor` of the vendor tree; without the latter RAW photos are three quarters empty.
 - **Fast charging comes back after a stop.** When `mtk_pep50` stops (battery temperature, unplug) and nobody talks to the
   brick for a while, the brick leaves its protocol mode; `rs4_rfc_ta` now notices the unanswered transfers and repeats the
   D+/D- handshake, so fast charging resumes without a replug. `mtk_pep50` also finishes its stop on a board with one
