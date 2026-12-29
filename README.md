@@ -2,7 +2,7 @@
 
 Kernel-adjacent artefacts for the itel RS4 (S666LN, MT6789 / Helio G99).
 
-**Branch `seventeen` (Android 17): the RS4 runs a 6.12 LTS kernel** (`android16-6.12-lts`, 6.12.123,
+**Branch `synkaeon-1.0` (Android 17, the default branch): the RS4 runs a 6.12 LTS kernel** (`android16-6.12-lts`, 6.12.123,
 KMI generation 7), with every one of its MediaTek, GKI and Transsion/RS4 modules **built from source**, kernel and modules
 with the same compiler (Neutron clang 24). The 5.10 artefacts of the older branches are gone from this branch.
 
@@ -35,7 +35,7 @@ from `8dabe81` turns VBUS on at extcon probe when the TCPC is still waiting for 
 ## Source
 
 Everything in `prebuilt/` and `modules/` is built from
-[`kernel_itel_S666LN`](https://github.com/riza220201/kernel_itel_S666LN) (`seventeen`): the 6.12.123 kernel tree with
+[`kernel_itel_S666LN`](https://github.com/riza220201/kernel_itel_S666LN) (`synkaeon-1.0`): the 6.12.123 kernel tree with
 the MediaTek / RS4 module sources and its `rs4/` build scripts (`rs4/build-all.sh`: pinned Kleaf workspace, Neutron
 clang 06092026, MediaTek's `mgk_64_k612` modules, the KMI gate). This set is `rs4/build-all.sh`'s output at the
 commit `prebuilt/IMPORTED` names, unchanged. Rebuilding that commit gives the same binaries except where every build
