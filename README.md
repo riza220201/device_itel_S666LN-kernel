@@ -48,9 +48,10 @@ modules                               byte-identical (after llvm-strip --strip-d
 zram.ko, zsmalloc.ko, Image.gz        the module signature / build paths (fresh key per build)
 ```
 
-This set is new in every file: 6.12.121 became 6.12.123, the modules moved from clang-r536225 to Neutron, the camera sensor
-drivers are source, and `sec_debug` no longer hangs for 25 s after a panic. It passed the KMI gate; **it has not run on a
-phone yet** (2026-12-29). The last set that did is the one before it (`d5cdd8a`, 6.12.121).
+The set before this one (`5645902`) was the first with Linux 6.12.123, everything from source and everything built with
+Neutron; it ran on the phone on 2026-12-29 (boot, cameras, OTG, calls, a forced kernel panic). This one changes the kernel
+image only: BORE 7.0.6 and Reflex as the built-in default governor. Of the 292 modules, 278 are byte-identical to that set;
+the other 14 are the in-tree ones that differ in every build. It passed the KMI gate; **it has not run on a phone yet.**
 
 ## Kernel
 
