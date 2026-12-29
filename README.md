@@ -51,7 +51,8 @@ zram.ko, zsmalloc.ko, Image.gz        the module signature / build paths (fresh 
 The set before this one (`5645902`) was the first with Linux 6.12.123, everything from source and everything built with
 Neutron; it ran on the phone on 2026-12-29 (boot, cameras, OTG, calls, a forced kernel panic). This one changes the kernel
 image only: BORE 7.0.6 and Reflex as the built-in default governor. Of the 292 modules, 278 are byte-identical to that set;
-the other 14 are the in-tree ones that differ in every build. It passed the KMI gate; **it has not run on a phone yet.**
+the other 14 are the in-tree ones that differ in every build. It passed the KMI gate and runs on the phone since
+2026-12-29 (Synkaeon 1.0 for the RS4: boot, all modules loaded, no crashes).
 
 ## Kernel
 
