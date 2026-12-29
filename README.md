@@ -2,20 +2,17 @@
 
 Kernel-adjacent artefacts for the itel RS4 (S666LN, MT6789 / Helio G99).
 
-**Branch `seventeen` (Android 17): the RS4 runs a 6.12 LTS kernel** (`android16-6.12-lts`, 6.12.121,
-KMI generation 7), with its MediaTek, GKI, and Transsion/RS4 modules **built from source** (with the
-one exception of the RS4 5.10 `hi5022q` / `gc08a8` camera sensor code binary-grafted into the
-source-built `imgsensor_isp6s.ko`). The 5.10 artefacts of the older branches are gone from this branch.
+**Branch `seventeen` (Android 17): the RS4 runs a 6.12 LTS kernel** (`android16-6.12-lts`, 6.12.123,
+KMI generation 7), with every one of its MediaTek, GKI and Transsion/RS4 modules **built from source**, kernel and modules
+with the same compiler (Neutron clang 24). The 5.10 artefacts of the older branches are gone from this branch.
 
 ```
-prebuilt/Image.gz            6.12.121-Ujang-X-Hinojoburi, the vanilla build (no root)
+prebuilt/Image.gz            6.12.123-Ujang-X-Hinojoburi, the vanilla build (no root)
 prebuilt/vmlinux.symvers     its exported-symbol CRCs, read by the build-time KMI gate
 prebuilt/kernel.config       provenance only
 prebuilt/IMPORTED            where it came from, sha256 of the three and of the zram pair
-dtb/mt6789.dtb               183,977 B, MediaTek dt_table (sha256 dc8a7c3d...)
-dtbo.img                     107,962 B (sha256 ef97c2da...): the stock dt_table (55cf6f03..., the 8 MiB
-                                         aeacc6ef image with its zero padding cut so the build's AVB footer
-                                         fits) plus one property for USB OTG, see below
+dtb/mt6789.dtb               183,977 B, MediaTek dt_table (sha256 dc8a7c3d...), base tree, built from source
+dtbo.img                     107,962 B, board overlay, built from source, see below
 modules/vendor_boot/         188 .ko, modules.load 188 / modules.load.recovery 188
 modules/vendor_dlkm/         104 .ko, modules.load 80 (the rest are loaded by vendor rc triggers)
 ```
@@ -25,13 +22,10 @@ modules/vendor_dlkm/         104 .ko, modules.load 80 (the rest are loaded by ve
 On 6.12, MediaTek's `extcon-mtk-usb` switches the port's 5 V on (on the TCPC's source-VBUS event) only through the
 regulator named by its node's `vbus-supply`; without one it silently does nothing, and the 6.12 dual-role musb
 gets the dummy regulator. The 5.10 kernel looked `usb-otg-vbus` up by name, so the stock DTBO never needed the
-link, and OTG devices got no power on 6.12. `dtbo.img` is the stock overlay with one property added to the
-`extcon_usb` fragment (and its local fixup), pointing at the SC8950 charger's `usb-otg-vbus` regulator:
-
-```
-fdtput -t x entry.dtb /fragment@46/__overlay__ vbus-supply 6b                    # otg_vbus
-fdtput -t x entry.dtb /__local_fixups__/fragment@46/__overlay__ vbus-supply 0
-```
+link, and OTG devices got no power on 6.12. The overlay's source
+(`mediatek/s666ln/mt6789-s666ln-overlay.dts` in `kernel_itel_S666LN`) has that link, `vbus-supply = <&otg_vbus>;` in `extcon_usb`,
+pointing at the SC8950 charger's `usb-otg-vbus` regulator. itel never published the overlay: the source was made from the stock
+image, and merged with the base tree it gives the same device tree as the image used before (every node, property and label).
 
 Tested on the phone: a USB flash drive powers up, enumerates and mounts on hot-plug, and is released on unplug;
 USB to a PC (adb, charging) is unchanged. A device already plugged in while the phone boots was not powered,
@@ -41,7 +35,7 @@ from `8dabe81` turns VBUS on at extcon probe when the TCPC is still waiting for 
 ## Source
 
 Everything in `prebuilt/` and `modules/` is built from
-[`kernel_itel_S666LN`](https://github.com/riza220201/kernel_itel_S666LN) (`seventeen`): the 6.12.121 kernel tree with
+[`kernel_itel_S666LN`](https://github.com/riza220201/kernel_itel_S666LN) (`seventeen`): the 6.12.123 kernel tree with
 the MediaTek / RS4 module sources and its `rs4/` build scripts (`rs4/build-all.sh`: pinned Kleaf workspace, Neutron
 clang 06092026, MediaTek's `mgk_64_k612` modules, the KMI gate). This set is `rs4/build-all.sh`'s output at the
 commit `prebuilt/IMPORTED` names, unchanged. Rebuilding that commit gives the same binaries except where every build
@@ -52,13 +46,11 @@ kernel.config, vmlinux.symvers        byte-identical
 modules                               byte-identical (after llvm-strip --strip-debug, as shipped), except:
 12 in-tree modules                    .BTF (type ids relative to the base vmlinux)
 zram.ko, zsmalloc.ko, Image.gz        the module signature / build paths (fresh key per build)
-imgsensor_isp6s.ko                    byte-identical after the camera graft (see Modules)
 ```
 
-The binaries here are the ones the phone was tested with; a new kernel change is built with `rs4/build-all.sh`,
-tested on the phone, and then replaces them as one set. In the current set (`3687fa8be`) the kernel is that of
-`8dabe81`; `tcpc_class` in `vendor_boot` and a number of `vendor_dlkm` modules changed or are new (see "Charging, FPSGO,
-video, NFC and vibration").
+This set is new in every file: 6.12.121 became 6.12.123, the modules moved from clang-r536225 to Neutron, the camera sensor
+drivers are source, and `sec_debug` no longer hangs for 25 s after a panic. It passed the KMI gate; **it has not run on a
+phone yet** (2026-12-29). The last set that did is the one before it (`d5cdd8a`, 6.12.121).
 
 ## Kernel
 
@@ -75,12 +67,12 @@ refuses a pair whose vermagic is not the Image's.
 
 ## Modules
 
-Every module set was booted on hardware before being packaged here: `vendor_boot` carries 188 first-stage
+`vendor_boot` carries 188 first-stage
 modules (MediaTek + in-tree GKI helpers including `reboot-mode` / `syscon-reboot-mode`; the 13 sourceless
 Transsion telemetry binaries from 6.12.38 are dropped), and `vendor_dlkm` carries 104 modules (80 loaded
 at early-init via `modules.load`, the rest on vendor rc triggers; includes source-built `snd-soc-fs1599`,
 `tran_fp_v2`, `rs4_tee_sched`, `flashlights-ocp81375`, `camera_eeprom`, `thermal-generic-adc`, `pn553`, `aw862xx_haptic`, the
-vanilla-signed `zram`/`zsmalloc` pair, and `imgsensor_isp6s` with the RS4 5.10 sensor drivers grafted).
+vanilla-signed `zram`/`zsmalloc` pair, and `imgsensor_isp6s` with the RS4's `hi5022q` and `gc08a8` sensor drivers).
 
 ### Charging, FPSGO, video, NFC and vibration
 
@@ -117,11 +109,11 @@ vanilla-signed `zram`/`zsmalloc` pair, and `imgsensor_isp6s` with the RS4 5.10 s
 6.12 has no `module_layout` symbol. The gate (`kmi-gate.py` in the device tree, run by the
 build and by `import-kernel.sh`) resolves every import of every module, including 6.12's
 `__version_ext_*` long-name records, against the kernel and against the other modules'
-exports, and checks every vermagic carries the imported kernel's release (`6.12.121-*`):
+exports, and checks every vermagic carries the imported kernel's release (`6.12.123-*`):
 
 ```
-vendor_boot  188 modules · 10,028 imports · problems 0
-vendor_dlkm  104 modules ·  7,316 imports · problems 0 (vendor_boot loaded)
+vendor_boot  188 modules · 10,030 imports · problems 0
+vendor_dlkm  104 modules ·  7,325 imports · problems 0 (vendor_boot loaded)
 ```
 
 A module with a wrong CRC is refused at load time, and first-stage init loads strictly: one

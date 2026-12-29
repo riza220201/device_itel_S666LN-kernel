@@ -1,10 +1,12 @@
 variant:   vanilla
-source:    github.com/riza220201/kernel_itel_S666LN @ 3687fa8be76763d91cfbc1abcfe650327f3ac2eb (rs4/build-kernel.sh, rs4/build-modules.sh, rs4/assemble.sh)
-kernel:    Linux version 6.12.121-Ujang-X-Hinojoburi (riza@Ujang-X-HinojoburiKernel) (Neutron clang version 24.0.0git (https://github.com/llvm/llvm-project.git f42c87ba2c70219b1f4ad1f031a5b6a1ea6603fb), Neutron LLD 24.0.0 (https://github.com/llvm/llvm-project.git f42c87ba2c70219b1f4ad1f031a5b6a1ea6603fb)) #1 SMP PREEMPT Mon Dec 14 18:44:09 UTC 2026
-imported:  2026-12-25 07:19:15 UTC
+source:    github.com/riza220201/kernel_itel_S666LN @ a3da2f73d6c788bbeff93ea5e06803d3d0127f50 (rs4/build-kernel.sh, rs4/build-modules.sh, rs4/assemble.sh)
+kernel:    Linux version 6.12.123-Ujang-X-Hinojoburi (riza@Ujang-X-HinojoburiKernel) (Neutron clang version 24.0.0git (https://github.com/llvm/llvm-project.git f42c87ba2c70219b1f4ad1f031a5b6a1ea6603fb), Neutron LLD 24.0.0 (https://github.com/llvm/llvm-project.git f42c87ba2c70219b1f4ad1f031a5b6a1ea6603fb)) #1 SMP PREEMPT Tue Dec 29 00:21:49 UTC 2026
+imported:  2026-12-29 00:28:38 UTC
 sha256:
-  8e0e8194628a6ed2b4a0a2d1837eabd773494730759199313dc4609f90fef758  Image.gz
-  576f7fa7077211f92d8a1d0044b684a89f218d7b343e9dfb4500ad376fe30178  vmlinux.symvers
-  5a913de5a306030e517bbd5c0276406effe9710a75485f3f5917c4e22d3a4d2a  kernel.config
-  07da210d15286ea80600b5a740c6fb3488c401409ac6b3f7d15210508ca32f72  vendor_dlkm/zram.ko
-  f5ffb18bfd36770518a19cbf6b424fc8a4db67088d6840b04c7d022b3e6338d3  vendor_dlkm/zsmalloc.ko
+  51933781b9b012486b24709dbec16033cd0d7fc1a5044102e4a70dc8938878cf  Image.gz
+  5a48254321528a99af0d0f655be371d1abc6c55be2d1ea8651c85d14c51dd84a  vmlinux.symvers
+  2c164771f6699d7f6cd28ab49672eabb41f72b619fae994d32ddcbe5568c7c8e  kernel.config
+  136f2e634c8a22b8cbcff70d8f02c3f415538dc47a10bed15291b9aaf0fe6266  vendor_dlkm/zram.ko
+  48b414b2a3e9d29f64bd8dec0e3e1900ba20fe56ebd3b08b8aeceac8e0044cf9  vendor_dlkm/zsmalloc.ko
+  dc8a7c3da51a4c7a2d909de5bc2a4b4f261eb74ccfec0ab893143f303b470d3b  dtb/mt6789.dtb
+  8d92ceb4d0e323cd1fe02e67defe63040ee806f661c76fa8d2b59239b1a9a2e2  dtbo.img
